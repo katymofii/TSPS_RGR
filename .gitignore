@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+railway.db
+railway.db-wal
+railway.db-shm
+.DS_Store

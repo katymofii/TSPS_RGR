@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>УЗ КАСА | АРМ</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-brand">УЗ КАСА | АРМ</div>
+    <div class="sidebar-user">
+      <div class="user-label">Активний оператор</div>
+      <div id="activeCashierName" class="user-name">Завантаження...</div>
+      <div id="cashierSwitcher" class="cashier-switch"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-item active" data-tab="sales" data-title="Продаж квитків">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18"/></svg>
+        <span>Продаж квитків</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="refunds" data-title="Повернення квитків">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Повернення квитків</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="reports" data-title="Закриття зміни (Z-звіт)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span>Закриття зміни (Z-звіт)</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="monitoring" data-title="Журнал БД">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        <span>Журнал БД</span>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Продаж квитків</div>
+      <div class="time-panel">
+        <span class="time-tag">ЦБД:</span>
+        <strong id="serverTimeDisplay" class="mono">--:--:--</strong>
+        <button type="button" class="btn btn-neutral btn-xs" data-shift="5">+5 хв</button>
+        <button type="button" class="btn btn-neutral btn-xs" data-shift="16">+16 хв</button>
+        <button type="button" class="btn btn-neutral btn-xs" data-shift="1440">+1 доба</button>
+        <input type="datetime-local" id="customTimeInput" class="input-compact" />
+        <button type="button" class="btn btn-info btn-xs" id="applyTimeBtn">ОК</button>
+        <button type="button" class="btn btn-neutral btn-xs" id="resetTimeBtn">Скинути</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="tab-sales" class="tab-panel active">
+        <div class="kpi-row">
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon icon-gold"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="12" rx="1"/><path d="M2 16h20v4H2z"/></svg></div>
+              <div class="kpi-body"><span class="kpi-label">Вільні місця</span><strong id="kpiFreeSeats" class="kpi-val">0</strong></div>
+            </div>
+            <div class="kpi-foot">Доступно по всіх рейсах</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon icon-green"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 12l2.5 2.5L16 9"/></svg></div>
+              <div class="kpi-body"><span class="kpi-label">Продано за зміну</span><strong id="kpiShiftSold" class="kpi-val">0</strong></div>
+            </div>
+            <div class="kpi-foot" id="kpiShiftTerminal">Поточна зміна касира</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon icon-orange"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+              <div class="kpi-body"><span class="kpi-label">Повернено</span><strong id="kpiShiftRefunded" class="kpi-val">0</strong></div>
+            </div>
+            <div class="kpi-foot">Повернення за зміну</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon icon-blue"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="3"/></svg></div>
+              <div class="kpi-body"><span class="kpi-label">Готівка в касі</span><strong id="kpiShiftCash" class="kpi-val mono">0 ₴</strong></div>
+            </div>
+            <div class="kpi-foot">Тільки CashPayment</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <form id="tripFilterForm" class="filter-row">
+            <div class="field"><label>Напрямок</label><select id="filterRoute"><option value="ALL">Всі напрямки</option></select></div>
+            <div class="field"><label>Дата відправлення</label><input type="date" id="filterDate" /></div>
+            <div class="field"><label>Тип вагона</label><select id="filterCarriageType"><option value="ALL">Усі типи</option><option value="PLAZKART">Плацкарт</option><option value="COUPE">Купе</option><option value="LUX">Люкс</option></select></div>
+            <div class="filter-btns">
+              <button type="submit" class="btn btn-primary">Пошук</button>
+              <button type="button" id="resetFilterBtn" class="btn btn-neutral">Скинути</button>
+            </div>
+          </form>
+          <div id="tripsList" class="trips-row"></div>
+        </div>
+
+        <div class="sales-grid">
+          <div class="card">
+            <div class="card-head">
+              <div><h3 id="selectedTripTitle">Схема вагона</h3><div id="selectedTripMeta" class="muted"></div></div>
+              <button type="button" id="refreshSeatsBtn" class="btn btn-neutral btn-xs">Оновити</button>
+            </div>
+            <div id="carriageTabs" class="carriage-bar"></div>
+            <div class="legend-row">
+              <span><i class="sq sq-free"></i> Вільне (FREE)</span>
+              <span><i class="sq sq-locked"></i> Заблоковано (LOCKED)</span>
+              <span><i class="sq sq-occupied"></i> Продане (OCCUPIED)</span>
+            </div>
+            <div id="seatGrid" class="seat-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Оформлення квитка</h3><span class="tag">15 хв бронь</span></div>
+            <div id="checkoutEmpty" class="empty-box">Оберіть вільне місце на схемі вагона для блокування та оформлення продажу.</div>
+            <div id="checkoutWrap" class="hidden">
+              <div id="lockBanner" class="lock-box">
+                <div class="lock-head"><strong id="checkoutRoute"></strong><strong id="checkoutPrice" class="mono"></strong></div>
+                <div id="checkoutSeat" class="muted"></div>
+                <div class="lock-foot">
+                  <span>Таймер: <strong id="checkoutTimer" class="mono">15:00</strong></span>
+                  <button type="button" id="cancelLockBtn" class="btn btn-danger btn-xs">Скасувати бронь</button>
+                </div>
+              </div>
+              <form id="sellForm" class="stack">
+                <div class="row-between"><span class="sub-head">Пасажир</span><button type="button" id="fillDemoBtn" class="link-btn">Тестові дані</button></div>
+                <div class="field"><label>ПІБ пасажира</label><input type="text" id="pName" required placeholder="Гончаренко Сергій Віталійович" /></div>
+                <div class="grid-2">
+                  <div class="field"><label>Паспорт</label><input type="text" id="pPassport" required placeholder="КХ 541289" /></div>
+                  <div class="field"><label>Контакт</label><input type="text" id="pContact" required placeholder="+380671234567" /></div>
+                </div>
+                <div class="pay-toggle">
+                  <label><input type="radio" name="payMethod" value="CASH" checked /> Готівка (CashPayment)</label>
+                  <label><input type="radio" name="payMethod" value="CARD" /> Картка (CardPayment)</label>
+                </div>
+                <div id="cashBox" class="sub-box">
+                  <div class="field"><label>Внесена сума (грн)</label><input type="number" id="cashInput" step="0.01" min="0" /></div>
+                  <div class="row-between"><span>Решта:</span><strong id="changeDisplay" class="mono">0.00 грн</strong></div>
+                  <div id="cashErr" class="alert alert-danger hidden">Недостатня сума (часткова оплата заборонена)</div>
+                </div>
+                <div id="cardBox" class="sub-box hidden">
+                  <div class="field"><label>Останні 4 цифри / маска картки</label><input type="text" id="cardInput" value="4242" /></div>
+                </div>
+                <button type="submit" id="sellSubmitBtn" class="btn btn-success btn-block">Оформити продаж</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-refunds" class="tab-panel">
+        <div class="refund-grid">
+          <div class="card">
+            <div class="card-head"><h3>Повернення квитка (UC-3)</h3><span class="tag">Фіксація часу звернення</span></div>
+            <form id="refundSearchForm" class="refund-search">
+              <div class="field"><label>Номер або QR-код квитка</label><input type="text" id="refundInput" required placeholder="UZ-705-0001" /></div>
+              <div class="field"><label>Або виберіть активний квиток</label><select id="activeTicketsSelect"><option value="">— Активні квитки —</option></select></div>
+              <button type="submit" class="btn btn-primary">Знайти</button>
+            </form>
+            <div id="refundCard" class="refund-body hidden">
+              <div class="refund-meta">
+                <div><strong id="refCode" class="mono"></strong> <span id="refTripInfo"></span><div id="refPassInfo" class="muted"></div></div>
+                <div class="right"><span class="muted">Час звернення ЦБД:</span> <strong id="refTime" class="mono"></strong><div id="refDelta" class="muted"></div></div>
+              </div>
+              <div id="refDelayAlert" class="alert alert-warn hidden">Зафіксовано запізнення потяга — доступне безштрафне повернення через код чергового.</div>
+              <div class="grid-4">
+                <div class="field"><label>Ціна квитка</label><input id="refOrigPrice" readonly class="ro mono" /></div>
+                <div class="field"><label>Пеня (%)</label><input id="refPenPct" readonly class="ro mono" /></div>
+                <div class="field"><label>Утримання</label><input id="refPenAmt" readonly class="ro mono" /></div>
+                <div class="field"><label>До виплати</label><input id="refPayout" readonly class="ro ro-ok mono" /></div>
+              </div>
+              <div class="fm-box">
+                <label class="chk"><input type="checkbox" id="fmCheck" /> Форс-мажор (запізнення / скасування рейсу з вини УЗ — 0% пені)</label>
+                <div id="fmPanel" class="fm-panel hidden">
+                  <div class="fm-row">
+                    <input type="password" id="dutyCodeInput" placeholder="Код чергового (DUTY-2026)" />
+                    <button type="button" id="dutyAuthBtn" class="btn btn-primary btn-sm">Авторизувати черговим</button>
+                  </div>
+                  <div id="fmStatus" class="hidden"></div>
+                </div>
+              </div>
+              <div class="refund-actions">
+                <div class="field"><label>Спосіб повернення</label><select id="refMethod"><option value="CASH">Готівка</option><option value="CARD">На картку (Refund)</option></select></div>
+                <div class="field hidden" id="refCardWrap"><label>Маска картки</label><input id="refCardInput" value="4242" /></div>
+                <button type="button" id="confirmRefundBtn" class="btn btn-danger">Підтвердити повернення</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Шкала пені (1 міс = 30 діб)</h3>
+            <table class="tbl">
+              <thead><tr><th>До відправлення (Δt)</th><th>Пеня</th></tr></thead>
+              <tbody>
+                <tr><td>30 діб і більше</td><td><strong>1%</strong></td></tr>
+                <tr><td>15 – 30 діб</td><td><strong>5%</strong></td></tr>
+                <tr><td>3 – 15 діб</td><td><strong>10%</strong></td></tr>
+                <tr><td>менше 3 діб</td><td><strong>30%</strong></td></tr>
+                <tr><td>Форс-мажор (StationDuty)</td><td><strong>0%</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel">
+        <div class="card">
+          <div class="card-head"><h3 id="shiftHeader">Поточна зміна касира</h3><button type="button" id="refreshShiftBtn" class="btn btn-neutral btn-xs">Оновити</button></div>
+          <table class="tbl">
+            <tbody>
+              <tr><td>Продано квитків</td><td class="right mono"><strong id="repSold">0</strong></td><td>Повернено квитків</td><td class="right mono"><strong id="repRef">0</strong></td></tr>
+              <tr><td>Виторг готівкою (CashPayment)</td><td class="right mono" id="repCashRev">0.00 грн</td><td>Виторг карткою (CardPayment)</td><td class="right mono" id="repCardRev">0.00 грн</td></tr>
+              <tr><td>Повернення готівкою</td><td class="right mono" id="repCashRef">0.00 грн</td><td>Повернення карткою</td><td class="right mono" id="repCardRef">0.00 грн</td></tr>
+              <tr><td>Утримана пеня</td><td class="right mono" id="repPenalty">0.00 грн</td><td><strong>Очікувана готівка (тільки CashPayment)</strong></td><td class="right mono"><strong id="repExpected">0.00 грн</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Закриття зміни та формування Z-звіту (UC-4)</h3>
+          <form id="closeShiftForm" class="stack">
+            <div class="field">
+              <label>Фактична готівка в шухляді каси (грн)</label>
+              <div class="fm-row">
+                <input type="number" id="actualCashInput" step="0.01" min="0" required placeholder="Введіть суму" />
+                <button type="button" id="fillExpectedBtn" class="btn btn-neutral btn-sm">Підставити очікувану</button>
+              </div>
+            </div>
+            <div id="discAlert" class="alert hidden"></div>
+            <div class="field">
+              <label>Примітка про причину розбіжності <span id="discReq" class="req hidden">* (обов'язково для акту бухгалтеру)</span></label>
+              <textarea id="discNote" rows="2" placeholder="Пояснення при нестачі або надлишку..."></textarea>
+            </div>
+            <div><button type="submit" class="btn btn-primary">Закрити зміну та сформувати Z-звіт</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-monitoring" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <div class="subtabs" id="dbTabs">
+              <button type="button" class="btn btn-primary btn-xs" data-db="tickets">Квитки</button>
+              <button type="button" class="btn btn-neutral btn-xs" data-db="refunds">Повернення</button>
+              <button type="button" class="btn btn-neutral btn-xs" data-db="payments">Платежі</button>
+              <button type="button" class="btn btn-neutral btn-xs" data-db="reports">Z-звіти</button>
+            </div>
+            <button type="button" id="refreshDbBtn" class="btn btn-neutral btn-xs">Оновити БД</button>
+          </div>
+          <div id="dbTableWrap" class="table-scroll"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head"><strong id="modalTitle">Документ</strong><button type="button" id="modalClose" class="close-x">&times;</button></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="modalCopyBtn" class="btn btn-info btn-sm hidden">Копіювати код квитка</button>
+        <button type="button" id="modalPrintBtn" class="btn btn-neutral btn-sm">Друк</button>
+        <button type="button" id="modalOkBtn" class="btn btn-primary btn-sm">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
